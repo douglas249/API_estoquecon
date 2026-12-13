@@ -6,8 +6,9 @@ from banco import conectar
 
 from pydantic import BaseModel
 
+app = fastapi.FastAPI()
 
-
+#--___________ class e funcoes do programa de distribuicao#
 class Pedidos(BaseModel):
 
     nome_do_material: str
@@ -15,8 +16,49 @@ class Pedidos(BaseModel):
     quantidade_do_material: int
 
 
-app = fastapi.FastAPI()
 
+@app.post("/tabela_de_distribuicao/")
+def cadastrar_tabela_distribuicao():
+
+        conexao = conectar()
+
+        cursor = conexao.cursor()
+
+        cursor.execute("""          
+
+                        CREATE TABLE IS NOT EXISTS distribuicao(
+                                id INT PRIMARY KEY AUTO_INCREMENT,
+                                nome_material VARCHAR(100),
+                                tipo_material VARCHAR(100),
+                                quantidade_material INT        
+                                
+
+""")
+        
+
+@app.post("/material_distribuicao/")
+def cadastrar_material_distribuicao(cadastro: Pedidos):
+    
+    conexao = conectar()
+    
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+
+                    INSERT INTO distrbuicao (nome_material, tipo_material,quantidade_material)
+                    VALUES (%s,%s,%s);""",
+                    (
+                        cadastro.nome_material,
+                        cadastro.tipo_material,
+                        cadastro.quantidade_material
+
+                         
+                    )
+
+)
+    conexao.commit()
+    cursor.close()
+    conexao.close()
 
 
 @app.post("/tabela_de_pedidos/")
@@ -38,6 +80,9 @@ def cadastrar_tabela():
                     
                     );
 """)
+    conexao.commit()
+    cursor.close()
+    conexao.close
 
 
 
@@ -75,7 +120,7 @@ def cadastrar_pedido(
 def pedido():
     pass
 
-
+#-- _______________________acima codigo de distruicao#
 
 
 class Estoque(BaseModel):
@@ -109,12 +154,13 @@ def criar_tabela_estoque():
                     );
                     
                     """)
+    conexao.commit()
+    cursor.close()
+    conexao.close()
 
 
 @app.post("/cadastro_de_material/")
-
-
-def cadastrar_material():
+def cadastrar_material(cadastro1: Estoque):
 
     conexao = conectar()
 
@@ -126,16 +172,31 @@ def cadastrar_material():
                     VALUES (%s,%s,%s,%s,%s);""",
                     (
 
-                        Estoque.nome,
-                        Estoque.tipo,
-                        Estoque.quantidade,
-                        Estoque.preco,
-                        Estoque.descricao
+                        cadastro1.nome,
+                        cadastro1.tipo,
+                        cadastro1.quantidade,
+                        cadastro1.preco,
+                        cadastro1.descricao
 
 
     ))
 
-    cursor.commit()
+    conexao.commit()
     cursor.close()
     conexao.close()
 
+@app.get("/visualizar_estoque/")
+def visualizar():
+    conexao = conectar()
+
+    cursor = conexao.cursor()
+
+    cursor.execute("""      
+
+                    SELECT * FROM estoque;
+
+
+
+""") 
+    return cursor.fetchall()
+    
