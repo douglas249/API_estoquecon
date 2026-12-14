@@ -19,22 +19,45 @@ class Pedidos(BaseModel):
 
 @app.post("/tabela_de_distribuicao/")
 def cadastrar_tabela_distribuicao():
-
+#  nessa tabla vai ficar os materiais cadastrados#
         conexao = conectar()
 
         cursor = conexao.cursor()
 
         cursor.execute("""          
 
-                        CREATE TABLE IS NOT EXISTS distribuicao(
+                        CREATE TABLE IS NOT EXISTS distribuicao
+                        
+                        (
                                 id INT PRIMARY KEY AUTO_INCREMENT,
                                 nome_material VARCHAR(100),
                                 tipo_material VARCHAR(100),
-                                quantidade_material INT        
+                                quantidade_material INT  
+
+                                );      
                                 
 
 """)
+
+@app.put ("/material_distribuicao/{id}")
+def atualizar_material(id: int, atualizacao = Pedidos):
+    conexao = conectar()
+
+    cursor = conexao.cursor()
+
+    cursor.execute ("""
+
+                    UPDATE distribuicao
+                    SET quantidade_material = quantidade_material - %s
+                    WHERE id = %s;""", (atualizacao.quantidade_do_material, id)
+                    
+                    )
+    
+    conexao.commit()
+    cursor.close()
+    conexao.close()
         
+
 
 @app.post("/material_distribuicao/")
 def cadastrar_material_distribuicao(cadastro: Pedidos):
@@ -116,9 +139,44 @@ def cadastrar_pedido(
     conexao.close()
 
 
-@app.get("/pedidos/")
-def pedido():
-    pass
+app.get("/visualizar_pedidos/")
+def ver_pedidos():
+    conexao1 = conectar()
+
+    cursor1 = conexao1.cursor()
+
+    comando = "SELECT * FROM pedido;"
+    cursor1.execute(comando)
+    pedidos = cursor1.fetchall()
+
+    cursor1.close()
+    conexao1.close()
+
+    return pedidos
+
+    
+
+@app.get("/visualizar_material/")
+def visualizar_material():
+    conexao = conectar()
+
+    cursor = conexao.cursor()
+
+    comando = ("""
+
+
+                    SELECT * FROM distribuicao;
+
+""")
+
+    pedido = cursor.fetchall()
+    cursor.execute(comando)
+    conexao.close()
+
+    return pedido
+    
+
+    
 
 #-- _______________________acima codigo de distruicao#
 
@@ -185,6 +243,7 @@ def cadastrar_material(cadastro1: Estoque):
     cursor.close()
     conexao.close()
 
+
 @app.get("/visualizar_estoque/")
 def visualizar():
     conexao = conectar()
@@ -199,4 +258,37 @@ def visualizar():
 
 """) 
     return cursor.fetchall()
+
+
+@app.get("/visualizar_nome_tipo_estoque/")
+def visualizar():
+    conexao = conectar()
+
+    cursor = conexao.cursor()
+
+    cursor.execute("""      
+
+                    SELECT nome, tipo FROM estoque;
+
+
+
+""") 
+    return cursor.fetchmany()
+
+
+@app.get("/visualizar_nome_quantidade_estoque/")
+def visualizar():
+    conexao = conectar()
+
+    cursor = conexao.cursor()
+
+    cursor.execute("""      
+
+                    SELECT nome, quantidade FROM estoque;
+
+
+
+""") 
+    return cursor.fetchmany()
+    
     

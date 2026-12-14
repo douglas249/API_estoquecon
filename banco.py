@@ -3,7 +3,7 @@ import psycopg
 def conectar():
     conexao = psycopg.connect(  
         host = "127.0.0.1",
-        database = "estoqueCON",
+        database = "estoquecon",
         user = "root",
         password = "douglas@@123"
 
