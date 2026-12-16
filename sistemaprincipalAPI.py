@@ -23,10 +23,21 @@ def cadastrar_tabela_distribuicao():
         conexao = conectar()
 
         cursor = conexao.cursor()
+        cursor.execute("SHOW TABLES LIKE 'distribuicao'")
+        tabela_existe = cursor.fetchone()
 
-        cursor.execute("""          
+    
+        
 
-                        CREATE TABLE IS NOT EXISTS distribuicao
+        if tabela_existe is not None:
+             raise HTTPException(status_code=409,
+                                        detail="Tabela ja existe"
+                                        ) 
+            
+        else:
+            cursor.execute("""
+
+                        CREATE TABLE IF IS NOT EXISTS distribuicao
                         
                         (
                                 id INT PRIMARY KEY AUTO_INCREMENT,
@@ -35,9 +46,13 @@ def cadastrar_tabela_distribuicao():
                                 quantidade_material INT  
 
                                 );      
-                                
-
 """)
+        conexao.commit()
+        cursor.close()
+        conexao.close()
+        return "mensagem: Tabela criada com sucesso!"
+        
+    
 
 @app.put ("/material_distribuicao/{id}")
 def atualizar_material(id: int, atualizacao = Pedidos):
@@ -56,32 +71,38 @@ def atualizar_material(id: int, atualizacao = Pedidos):
     conexao.commit()
     cursor.close()
     conexao.close()
+    return "mensagem: alteração concluída"
         
 
 
 @app.post("/material_distribuicao/")
 def cadastrar_material_distribuicao(cadastro: Pedidos):
-    
-    conexao = conectar()
-    
-    cursor = conexao.cursor()
+    if cadastro is None:
+        raise HTTPException(status_code=404,
+                            detail="Falta informações")
+    else:
+        conexao = conectar()
+        
+        cursor = conexao.cursor()
 
-    cursor.execute("""
 
-                    INSERT INTO distrbuicao (nome_material, tipo_material,quantidade_material)
-                    VALUES (%s,%s,%s);""",
-                    (
-                        cadastro.nome_material,
-                        cadastro.tipo_material,
-                        cadastro.quantidade_material
+        cursor.execute("""
 
-                         
-                    )
+                        INSERT INTO distrbuicao (nome_material, tipo_material,quantidade_material)
+                        VALUES (%s,%s,%s);""",
+                        (
+                            cadastro.nome_material,
+                            cadastro.tipo_material,
+                            cadastro.quantidade_material
+
+                            
+                        )
 
 )
     conexao.commit()
     cursor.close()
     conexao.close()
+    return "mensagem: Material cadastrado com sucesso!"
 
 
 @app.post("/tabela_de_pedidos/")
@@ -90,23 +111,31 @@ def cadastrar_tabela():
     conexao = conectar()
 
     cursor = conexao.cursor()
+    comando = ("""SHOW TABLE LIKE 'pedido'""")
+    resposta = cursor.fetchone(comando)
+    tabela_existente = resposta
 
-    cursor.execute("""  
+    if tabela_existente is not None:
+        raise HTTPException(status_code=409,
+                            detail= "Tabela ja existe")
+    else:
+
+        cursor.execute("""  
 
 
-                    CREATE TABLE IF NOT EXISTS pedido (
-                    
-                    id INT PRIMARY KEY AUTO_INCREMENT,
-                    nome VARCHAR(100) NOT NULL,
-                    tipo VARCHAR (100) NOT NULL,
-                    quantidade INT NOT NULL
-                    
-                    );
-""")
+                        CREATE TABLE IF NOT EXISTS pedido (
+                        
+                        id INT PRIMARY KEY AUTO_INCREMENT,
+                        nome VARCHAR(100) NOT NULL,
+                        tipo VARCHAR (100) NOT NULL,
+                        quantidade INT NOT NULL
+                        
+                        );
+    """)
     conexao.commit()
     cursor.close()
     conexao.close
-
+    return "mensagem: Tabela criada com sucesso!"
 
 
 
@@ -118,25 +147,31 @@ def cadastrar_pedido(
     
     ):
 
-    conexao = conectar()
+    if pedido is None:
+        raise HTTPException(status_code=404,
+                            detail= "nenhum pedido cadastrado")
+    else:
 
-    cursor = conexao.cursor()
+        conexao = conectar()
 
-    cursor.execute ("""         
+        cursor = conexao.cursor()
 
-                    INSERT INTO pedido (nome,tipo, quantidade)
-                    VALUES (%s,%s,%s);""", 
+        cursor.execute ("""         
 
-                    (   
-                            pedido.nome_do_material,
-                            pedido.tipo_do_material,
-                            pedido.quantidade_do_material
+                        INSERT INTO pedido (nome,tipo, quantidade)
+                        VALUES (%s,%s,%s);""", 
 
-                    ))
+                        (   
+                                pedido.nome_do_material,
+                                pedido.tipo_do_material,
+                                pedido.quantidade_do_material
+
+                        ))
     
     conexao.commit()
     cursor.close()
     conexao.close()
+    return "mensagem: Pedido enviado com sucesso!"
 
 
 app.get("/visualizar_pedidos/")
@@ -149,8 +184,13 @@ def ver_pedidos():
     cursor1.execute(comando)
     pedidos = cursor1.fetchall()
 
-    cursor1.close()
-    conexao1.close()
+    if pedidos is None:
+        raise HTTPException(status_code=404,
+                            detail="Nnehum pedido")
+    else:
+
+        cursor1.close()
+        conexao1.close()
 
     return pedidos
 
@@ -168,12 +208,16 @@ def visualizar_material():
                     SELECT * FROM distribuicao;
 
 """)
+    visualizar = cursor.fetchall()
+    if visualizar is None:
+        raise HTTPException(status_code=404,
+                            detail= "Nnheum material cadastrado")
+    else:   
+        cursor.execute(comando)
 
-    pedido = cursor.fetchall()
-    cursor.execute(comando)
-    conexao.close()
+        conexao.close()
 
-    return pedido
+    return visualizar
     
 
     
@@ -197,51 +241,68 @@ def criar_tabela_estoque():
 
     cursor = conexao.cursor()
 
-    cursor.execute("""  
+    comando = ("""SHOW TABLE LIKE 'estoque'""")
+    cursor.execute(comando)
+    tabela_existente = cursor.fetchone()
+
+    if tabela_existente is not None:
+        raise HTTPException(status_code=409,
+                            detail= "tabela ja existe")
+    else:
+
+        comando = ("""  
 
 
-                    CREATE TABLE IF NOT EXISTS estoque (
+                        CREATE TABLE IF NOT EXISTS estoque (
+                        
+                        nome VARCHAR(100) NOT NULL,
+                        tipo VARCHAR (100) NOT NULL,
+                        quantidade INT NOT NULL,
+                        preco FLOAT,
+                        descricao TEXT
                     
-                    nome VARCHAR(100) NOT NULL,
-                    tipo VARCHAR (100) NOT NULL,
-                    quantidade INT NOT NULL,
-                    preco FLOAT,
-                    descricao TEXT
-                
-                    
-                    );
-                    
-                    """)
+                        
+                        );
+                        
+                        """)
+    cursor.execute(comando)
     conexao.commit()
-    cursor.close()
     conexao.close()
+    return "mensagem: realizado com sucesso"
 
 
 @app.post("/cadastro_de_material/")
 def cadastrar_material(cadastro1: Estoque):
 
-    conexao = conectar()
+    if cadastro1 is None:
+        raise HTTPException(status_code=404,
+                            detail= "nenhum dado enviado")
+    else:
 
-    cursor = conexao.cursor()
+        conexao = conectar()
 
-    cursor.execute ("""
+        cursor = conexao.cursor()
 
-                    INSERT INTO estoque (nome,tipo,quantidade,preco,descricao)
-                    VALUES (%s,%s,%s,%s,%s);""",
-                    (
+        comando = ("""
 
-                        cadastro1.nome,
-                        cadastro1.tipo,
-                        cadastro1.quantidade,
-                        cadastro1.preco,
-                        cadastro1.descricao
+                        INSERT INTO estoque (nome,tipo,quantidade,preco,descricao)
+                        VALUES (%s,%s,%s,%s,%s);""",
+                        (
+
+                            cadastro1.nome,
+                            cadastro1.tipo,
+                            cadastro1.quantidade,
+                            cadastro1.preco,
+                            cadastro1.descricao
 
 
     ))
 
+    cursor.execute(comando)
     conexao.commit()
     cursor.close()
     conexao.close()
+    return "mensagem: realizado com sucesso"
 
 
 @app.get("/visualizar_estoque/")
@@ -250,14 +311,17 @@ def visualizar():
 
     cursor = conexao.cursor()
 
-    cursor.execute("""      
+    comando = ("""      
 
                     SELECT * FROM estoque;
-
-
-
 """) 
-    return cursor.fetchall()
+    dados = cursor.execute(comando)
+    dados_existentes = cursor.fetchall(dados)
+    if dados_existentes is None:
+        raise HTTPException(status_code=404,
+                            detail= "Nnehum material cadastrado")
+    return dados_existentes
+
 
 
 @app.get("/visualizar_nome_tipo_estoque/")
@@ -266,14 +330,19 @@ def visualizar():
 
     cursor = conexao.cursor()
 
-    cursor.execute("""      
+    comando = ("""      
 
                     SELECT nome, tipo FROM estoque;
 
 
 
 """) 
-    return cursor.fetchmany()
+    dados = cursor.execute(comando)
+    dados_existentes = cursor.fetchall(dados)
+    if dados_existentes is None:
+        raise HTTPException (status_code=404,
+                             detail= "nenhum material e tipo do material cadastrado")
+    return dados_existentes
 
 
 @app.get("/visualizar_nome_quantidade_estoque/")
@@ -282,13 +351,17 @@ def visualizar():
 
     cursor = conexao.cursor()
 
-    cursor.execute("""      
+    comando = ("""      
 
                     SELECT nome, quantidade FROM estoque;
 
 
 
 """) 
-    return cursor.fetchmany()
+    dados = cursor.execute(comando)
+    dados_existentes = cursor.fetchall(dados)
+    if dados_existentes is None:
+        raise HTTPException (status_code=404,
+                             detail= "nenhum material e quantidade cadastrado")
     
     
