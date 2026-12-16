@@ -50,7 +50,7 @@ def cadastrar_tabela_distribuicao():
         conexao.commit()
         cursor.close()
         conexao.close()
-        return "mensagem: Tabela criada com sucesso!"
+        
         
     
 
@@ -71,7 +71,7 @@ def atualizar_material(id: int, atualizacao = Pedidos):
     conexao.commit()
     cursor.close()
     conexao.close()
-    return "mensagem: alteração concluída"
+    
         
 
 
@@ -102,7 +102,7 @@ def cadastrar_material_distribuicao(cadastro: Pedidos):
     conexao.commit()
     cursor.close()
     conexao.close()
-    return "mensagem: Material cadastrado com sucesso!"
+   
 
 
 @app.post("/tabela_de_pedidos/")
@@ -135,7 +135,7 @@ def cadastrar_tabela():
     conexao.commit()
     cursor.close()
     conexao.close
-    return "mensagem: Tabela criada com sucesso!"
+    
 
 
 
@@ -149,7 +149,7 @@ def cadastrar_pedido(
 
     if pedido is None:
         raise HTTPException(status_code=404,
-                            detail= "nenhum pedido cadastrado")
+                            detail= "Nenhum valor passado")
     else:
 
         conexao = conectar()
@@ -171,7 +171,7 @@ def cadastrar_pedido(
     conexao.commit()
     cursor.close()
     conexao.close()
-    return "mensagem: Pedido enviado com sucesso!"
+    
 
 
 app.get("/visualizar_pedidos/")
@@ -268,7 +268,7 @@ def criar_tabela_estoque():
     cursor.execute(comando)
     conexao.commit()
     conexao.close()
-    return "mensagem: realizado com sucesso"
+    
 
 
 @app.post("/cadastro_de_material/")
@@ -302,7 +302,7 @@ def cadastrar_material(cadastro1: Estoque):
     conexao.commit()
     cursor.close()
     conexao.close()
-    return "mensagem: realizado com sucesso"
+    
 
 
 @app.get("/visualizar_estoque/")
